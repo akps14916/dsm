@@ -1,0 +1,119 @@
+# DSM Server
+
+import socket
+
+shared_memory = {"x": 0}
+
+server = socket.socket()
+server.bind(("localhost", 5000))
+server.listen(5)
+
+print("DSM Server running...")
+
+while True:
+    client, addr = server.accept()
+    data = client.recv(1024).decode()
+
+    parts = data.split()
+
+    if parts[0] == "READ":
+        key = parts[1]
+        value = shared_memory.get(key, None)
+        client.send(str(value).encode())
+
+    elif parts[0] == "WRITE":
+        key = parts[1]
+        value = parts[2]
+        shared_memory[key] = value
+
+-----------------------------------------------------------------------------------------------
+#CLIENT 1
+import socket
+
+client = socket.socket()
+client.connect(("localhost", 5000))
+
+print("Client 1 (P1) reading x...")
+client.send("READ x".encode())
+print("P1 READ:", client.recv(1024).decode())
+
+client.close()
+-----------------------------------------------------------------------------------------------------
+
+
+#CLIENT2
+import socket
+
+client = socket.socket()
+client.connect(("localhost", 5000))
+
+print("Client 2 (P2) writing x = 10...")
+client.send("WRITE x 10".encode())
+print("P2 WRITE:", client.recv(1024).decode())
+
+client.close()
+
+-----------------------------------------------------------------------------
+
+#CLIENT 3
+import socket
+
+client = socket.socket()
+client.connect(("localhost", 5000))
+
+print("Client 3 (P3) reading x...")
+client.send("READ x".encode())
+print("P3 READ:", client.recv(1024).decode())
+
+client.close()
+
+
+--------------------------------------------------------------------------
+#How to run
+Terminal 1:
+python server.py
+
+Then in separate terminals:
+
+python client1.py
+python client2.py
+python client3.py
+        client.send(f"{key} updated to {value}".encode())
+
+    client.close()
+
+
+
+
+
+Definition
+
+Distributed Shared Memory is a technique that allows multiple processes on different machines to share memory as if it is a single common memory space.
+
+🔸 Concept
+Memory is physically distributed across systems
+Appears logically as shared memory
+Processes read/write data as if local
+
+🔸 Working
+Each process accesses shared variable
+System maintains consistency
+Updates are propagated to other nodes
+All processes see updated value
+
+🔸 Types
+Page-based DSM
+Object-based DSM
+
+🔸 Advantages
+Simplifies distributed programming
+Easy data sharing
+Improves abstraction
+
+🔸 Disadvantages
+High communication overhead
+Synchronization issues
+Consistency management is complex
+
+🔹 Key Point
+DSM provides the illusion of shared memory in a distributed environment.
